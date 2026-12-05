@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+backend/.outputs/
+models/
+infra/cdk.out/
+*.pyc
+.DS_Store
+.env
+infra/cdk.context.json

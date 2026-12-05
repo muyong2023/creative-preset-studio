@@ -1,0 +1,36 @@
+# Full stack on a GPU host (e.g. the EC2 instance from infra/).
+#   docker compose up -d --build
+# Put checkpoints in ./models/checkpoints (e.g. sd_xl_base_1.0.safetensors).
+services:
+  comfyui:
+    build: { context: ., dockerfile: comfy/Dockerfile }
+    volumes:
+      - ./models:/opt/ComfyUI/models
+      - comfy-output:/opt/ComfyUI/output
+      - comfy-input:/opt/ComfyUI/input
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+    restart: unless-stopped
+    # Not published: only the studio app talks to ComfyUI.
+
+  studio:
+    build: { context: ., dockerfile: Dockerfile }
+    environment:
+      MOCK_COMFY: "0"
+      COMFY_URL: http://comfyui:8188
+      STORAGE: ${STORAGE:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    volumes:
+      - studio-data:/data
+    ports:
+      - "80:8000"
+    depends_on: [comfyui]
+    restart: unless-stopped
+
+volumes:
+  comfy-output:
+  comfy-input:
+  studio-data:

@@ -1,0 +1,8 @@
+# Terms that are rejected before a request reaches the GPU.
+# In a real studio this list comes from Legal / Brand (talent without likeness
+# rights, third-party IP, etc.). These are placeholders.
+message: "This request references something the studio's usage policy doesn't allow"
+blocked_terms:
+  - in the style of
+  - trademark-placeholder
+  - celebrity-placeholder

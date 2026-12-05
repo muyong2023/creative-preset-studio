@@ -1,0 +1,63 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Reference image" },
+    "inputs": { "image": "example.png" }
+  },
+  "2": {
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": { "title": "Normalise to ~1MP for SDXL" },
+    "inputs": { "image": ["1", 0], "upscale_method": "lanczos", "megapixels": 1.0 }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": { "title": "Load Checkpoint" },
+    "inputs": { "ckpt_name": "sd_xl_base_1.0.safetensors" }
+  },
+  "5": {
+    "class_type": "VAEEncode",
+    "_meta": { "title": "Encode reference" },
+    "inputs": { "pixels": ["2", 0], "vae": ["4", 2] }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Positive prompt" },
+    "inputs": { "text": "", "clip": ["4", 1] }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Negative prompt" },
+    "inputs": { "text": "", "clip": ["4", 1] }
+  },
+  "3": {
+    "class_type": "KSampler",
+    "_meta": { "title": "Sampler" },
+    "inputs": {
+      "seed": 0,
+      "steps": 30,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.55,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "_meta": { "title": "Decode" },
+    "inputs": { "samples": ["3", 0], "vae": ["4", 2] }
+  },
+  "10": {
+    "class_type": "StudioWatermark",
+    "_meta": { "title": "Draft watermark (custom node)" },
+    "inputs": { "images": ["8", 0], "text": "INTERNAL DRAFT", "opacity": 0.35, "position": "bottom-right" }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "_meta": { "title": "Save" },
+    "inputs": { "filename_prefix": "studio/img2img", "images": ["10", 0] }
+  }
+}

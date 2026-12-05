@@ -1,0 +1,66 @@
+id: key-art
+name: Key Art Explorations
+category: Image
+description: >
+  Fast poster and key-art directions for a title. Describe the moment, pick a
+  look and a format, and get several on-brand variations to react to.
+workflow: sdxl_txt2img.json
+
+params:
+  - id: subject
+    label: What's in the shot?
+    type: textarea
+    required: true
+    help: "Characters, setting and action. e.g. a lone astronaut standing on a red dune at dusk"
+  - id: look
+    label: Look
+    type: select
+    default: cinematic
+    options:
+      - value: cinematic
+        label: Cinematic film still
+        prompt: "cinematic film still, anamorphic lens, dramatic rim lighting, shallow depth of field, film grain"
+      - value: painted
+        label: Painted poster
+        prompt: "illustrated movie poster, painterly brush strokes, rich color, 1980s airbrush style"
+      - value: graphic
+        label: Bold graphic
+        prompt: "minimalist graphic poster, strong silhouette, flat color blocks, high contrast, negative space"
+      - value: noir
+        label: Moody noir
+        prompt: "neo-noir, deep shadows, wet streets, neon reflections, low key lighting"
+  - id: format
+    label: Format
+    type: select
+    default: poster
+    options:
+      - { value: poster, label: "One-sheet (2:3)", width: 832, height: 1216 }
+      - { value: banner, label: "Banner (16:9)", width: 1344, height: 768 }
+      - { value: square, label: "Social (1:1)", width: 1024, height: 1024 }
+      - { value: tile, label: "Streaming tile (4:5)", width: 896, height: 1152 }
+  - id: adherence
+    label: Stick to my description
+    type: slider
+    min: 3
+    max: 10
+    step: 0.5
+    default: 6
+    help: Lower gives the model more freedom; higher follows your words more literally.
+  - id: seed
+    label: Seed
+    type: seed
+    help: Leave empty for new ideas. Reuse a seed to refine a variation you liked.
+
+constants:
+  negative: "text, watermark, logo, signature, lowres, blurry, deformed hands, extra fingers, jpeg artifacts"
+  watermark: "INTERNAL DRAFT - KEY ART"
+
+bindings:
+  - { node: "6", input: text, value: "{subject}, {look.prompt}" }
+  - { node: "7", input: text, value: "{negative}" }
+  - { node: "5", input: width, value: "{format.width}" }
+  - { node: "5", input: height, value: "{format.height}" }
+  - { node: "3", input: cfg, value: "{adherence}" }
+  - { node: "3", input: seed, value: "{seed}" }
+  - { node: "10", input: text, value: "{watermark}" }
+  - { node: "9", input: filename_prefix, value: "studio/key-art" }

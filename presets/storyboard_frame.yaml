@@ -1,0 +1,51 @@
+# Same graph as key-art, different preset: presets are product decisions,
+# workflows are engineering artifacts. One workflow can power many presets.
+id: storyboard-frame
+name: Storyboard Frame
+category: Pre-vis
+description: >
+  Turn a line from the shot list into a widescreen storyboard panel. Good for
+  pitch decks and blocking conversations, not final art.
+workflow: sdxl_txt2img.json
+
+params:
+  - id: shot
+    label: Shot description
+    type: textarea
+    required: true
+    help: "e.g. INT. DINER - NIGHT. Close on Maya's hands sliding a key across the counter."
+  - id: framing
+    label: Framing
+    type: select
+    default: medium
+    options:
+      - { value: wide, label: Wide / establishing, prompt: "wide establishing shot" }
+      - { value: medium, label: Medium, prompt: "medium shot, waist up" }
+      - { value: close, label: Close-up, prompt: "close-up shot" }
+      - { value: ots, label: Over the shoulder, prompt: "over the shoulder shot" }
+  - id: rendering
+    label: Rendering
+    type: select
+    default: pencil
+    options:
+      - { value: pencil, label: Pencil sketch, prompt: "storyboard panel, rough graphite pencil sketch, loose lines, grayscale" }
+      - { value: marker, label: Marker comp, prompt: "storyboard panel, grey marker rendering, bold ink outlines" }
+      - { value: color, label: Color keyframe, prompt: "color keyframe, concept art, soft painterly lighting" }
+  - id: seed
+    label: Seed
+    type: seed
+
+constants:
+  negative: "text, captions, speech bubbles, watermark, photo, photorealistic, lowres, deformed"
+  watermark: "PRE-VIS ONLY"
+  cfg: 5.5
+
+bindings:
+  - { node: "6", input: text, value: "{rendering.prompt}, {framing.prompt}, {shot}" }
+  - { node: "7", input: text, value: "{negative}" }
+  - { node: "5", input: width, value: 1536 }
+  - { node: "5", input: height, value: 640 }
+  - { node: "3", input: cfg, value: "{cfg}" }
+  - { node: "3", input: seed, value: "{seed}" }
+  - { node: "10", input: text, value: "{watermark}" }
+  - { node: "9", input: filename_prefix, value: "studio/storyboard" }
